@@ -1,402 +1,384 @@
-<!doctype html>
-<!-- NOVA AUTH · Supabase · Google · Passkeys -->
+
+<!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090d1b">
 <title>NOVA AUTH</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0"></script>
 
 <style>
-:root{
-color-scheme:dark;
---bg:#090d1b;
---panel:rgba(17,24,46,.82);
---line:rgba(255,255,255,.11);
---text:#f3f6ff;
---muted:#9aa7c5;
---blue:#6d8cff;
---red:#ff526b;
---cyan:#54a9ff;
---good:#62e5ae;
---bad:#ff788b;
-font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+:root {
+  color-scheme: dark;
+  --bg:#090d1b;
+  --text:#f3f6ff;
+  --muted:#9aa7c5;
+  --red:#ff526b;
+  --blue:#6d8cff;
+  --cyan:#54a9ff;
+  --good:#62e5ae;
+  --line:rgba(255,255,255,.11);
+  font-family:Inter,system-ui,-apple-system,sans-serif;
 }
-*{box-sizing:border-box}
-body{
-margin:0;min-height:100vh;color:var(--text);
-overflow-x:hidden;
-background:
-radial-gradient(800px 500px at 10% 12%,rgba(255,65,95,.13),transparent 60%),
-radial-gradient(750px 550px at 90% 85%,rgba(75,125,255,.17),transparent 58%),
-linear-gradient(145deg,#090d1b,#10152a 55%,#0b1020);
-display:grid;place-items:center;padding:32px 16px;
+* { box-sizing:border-box; }
+body {
+  margin:0; min-height:100vh; padding:25px 15px;
+  color:var(--text); display:grid; place-items:center;
+  background:
+    radial-gradient(800px 500px at 10% 12%,rgba(255,65,95,.13),transparent 60%),
+    radial-gradient(750px 550px at 90% 85%,rgba(75,125,255,.17),transparent 58%),
+    linear-gradient(145deg,#090d1b,#10152a 55%,#0b1020);
 }
-body::before,body::after{
-content:"";position:fixed;width:280px;height:280px;
-border-radius:50%;filter:blur(85px);opacity:.16;
-pointer-events:none;animation:drift 12s ease-in-out infinite alternate;
+.shell { width:min(100%,980px); position:relative; }
+.topbar {
+  display:flex; justify-content:space-between;
+  align-items:center; margin:0 4px 18px;
 }
-body::before{background:var(--red);top:-110px;left:-90px}
-body::after{background:var(--blue);right:-100px;bottom:-130px;animation-delay:-5s}
-@keyframes drift{to{transform:translate(35px,30px) scale(1.13)}}
-@keyframes rise{
-from{opacity:0;transform:translateY(12px) scale(.99)}
-to{opacity:1;transform:translateY(0) scale(1)}
+.brand {
+  display:flex; align-items:center; gap:11px;
+  font-weight:800; letter-spacing:.16em; font-size:13px;
 }
-.shell{width:min(100%,980px);position:relative;z-index:1}
-.topbar{display:flex;align-items:center;justify-content:space-between;margin:0 4px 18px}
-.brand{display:flex;gap:11px;align-items:center;font-weight:800;letter-spacing:.16em;font-size:13px}
-.brand-mark{
-width:35px;height:35px;display:grid;place-items:center;
-border-radius:12px;background:linear-gradient(135deg,var(--red),var(--blue));
-color:white;font-size:17px
+.brand-mark {
+  width:35px;height:35px;display:grid;place-items:center;
+  border-radius:12px;
+  background:linear-gradient(135deg,var(--red),var(--blue));
 }
-.secure-tag{
-color:#b9c5e0;font-size:11px;letter-spacing:.1em;
-text-transform:uppercase;display:flex;align-items:center;gap:7px
+.secure-tag {
+  color:#b9c5e0;font-size:10px;
+  letter-spacing:.1em;display:flex;align-items:center;gap:7px;
 }
-.secure-dot{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 12px var(--good)}
-.layout{
-display:grid;grid-template-columns:.95fr 1.05fr;min-height:610px;
-overflow:hidden;border:1px solid var(--line);border-radius:28px;
-background:rgba(11,16,32,.74);
-box-shadow:0 28px 90px rgba(0,0,0,.42);
-backdrop-filter:blur(22px)
+.secure-dot {
+  width:7px;height:7px;border-radius:50%;
+  background:var(--good);box-shadow:0 0 12px var(--good);
 }
-.visual{
-padding:48px 42px;display:flex;flex-direction:column;
-justify-content:space-between;position:relative;overflow:hidden;
-background:linear-gradient(150deg,rgba(255,82,107,.17),rgba(84,169,255,.045) 58%,rgba(109,140,255,.14));
-border-right:1px solid var(--line)
+.layout {
+  display:grid;grid-template-columns:.95fr 1.05fr;
+  min-height:610px;overflow:hidden;
+  border:1px solid var(--line);border-radius:28px;
+  background:rgba(11,16,32,.85);
+  box-shadow:0 28px 90px rgba(0,0,0,.42);
+  backdrop-filter:blur(22px);
 }
-.visual::after{
-content:"";position:absolute;width:350px;height:350px;
-border:1px solid rgba(255,255,255,.12);border-radius:50%;
-right:-190px;top:80px;
-box-shadow:0 0 0 35px rgba(255,255,255,.025),0 0 0 75px rgba(255,255,255,.02)
+.visual {
+  padding:48px 42px;display:flex;flex-direction:column;
+  justify-content:space-between;
+  background:linear-gradient(150deg,rgba(255,82,107,.17),rgba(84,169,255,.045),rgba(109,140,255,.14));
+  border-right:1px solid var(--line);
 }
-.eyebrow{color:#ff9baa;font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
-h1{font-size:clamp(34px,5vw,53px);line-height:1.04;letter-spacing:-.055em;margin:18px 0 16px;max-width:370px}
-h1 span{
-background:linear-gradient(90deg,#ff7188,#79a8ff);
--webkit-background-clip:text;background-clip:text;color:transparent
+.eyebrow {
+  color:#ff9baa;font-size:11px;font-weight:800;
+  letter-spacing:.2em;
 }
-.intro{color:#aab7d3;line-height:1.7;font-size:14px;max-width:340px}
-.visual-bottom{position:relative;z-index:1;color:#8795b5;font-size:11px;line-height:1.6}
-.visual-bottom strong{color:#dce5ff;display:block;font-size:12px;margin-bottom:3px}
-.main{padding:42px clamp(24px,5vw,58px);display:flex;flex-direction:column;justify-content:center}
-.tabs{
-display:flex;padding:5px;background:rgba(255,255,255,.045);
-border:1px solid rgba(255,255,255,.07);border-radius:13px;gap:4px;margin-bottom:20px
+h1 {
+  font-size:clamp(34px,5vw,53px);
+  line-height:1.04;letter-spacing:-.055em;
+  margin:18px 0 16px;
 }
-.tab{
-flex:1;border:0;border-radius:9px;background:transparent;
-color:#97a4c2;padding:11px 8px;font-weight:700;font-size:13px;cursor:pointer
+h1 span {
+  background:linear-gradient(90deg,#ff7188,#79a8ff);
+  -webkit-background-clip:text;color:transparent;
 }
-.tab.active{
-color:#fff;
-background:linear-gradient(110deg,rgba(255,82,107,.28),rgba(109,140,255,.22));
-box-shadow:inset 0 0 0 1px rgba(255,130,155,.22)
+.intro { color:#aab7d3;line-height:1.7;font-size:14px; }
+.visual-bottom { color:#8795b5;font-size:11px;line-height:1.6; }
+.visual-bottom strong { display:block;color:#dce5ff; }
+.main {
+  padding:42px clamp(24px,5vw,58px);
+  display:flex;flex-direction:column;justify-content:center;
 }
-.form-panel{animation:rise .35s ease both}
-.form-panel[hidden],[hidden]{display:none!important}
-.form-heading{font-size:25px;letter-spacing:-.035em;margin:0 0 7px}
-.form-sub{margin:0 0 25px;color:var(--muted);font-size:13px;line-height:1.6}
-.field{margin:0 0 16px}
-label{display:block;margin:0 0 8px;color:#c7d1e8;font-size:12px;font-weight:700}
-.input-wrap{position:relative}
-input{
-width:100%;min-height:48px;border:1px solid rgba(255,255,255,.12);
-outline:none;border-radius:12px;padding:0 14px;color:#fff;
-background:rgba(4,8,19,.45);font:inherit;font-size:14px;
+.tabs {
+  display:flex;padding:5px;
+  background:rgba(255,255,255,.045);
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:13px;gap:4px;margin-bottom:20px;
 }
-input::placeholder{color:#64718f}
-input:focus{border-color:rgba(255,100,130,.8);box-shadow:0 0 0 3px rgba(255,82,107,.13)}
-.password-input{padding-right:67px}
-.show-btn{
-position:absolute;right:8px;top:7px;height:34px;padding:0 9px;
-border:0;border-radius:8px;color:#aebce0;background:transparent;
-font-size:11px;cursor:pointer
+.tab {
+  flex:1;border:0;border-radius:9px;
+  background:transparent;color:#97a4c2;
+  padding:11px 8px;font-weight:700;cursor:pointer;
 }
-.primary{
-width:100%;min-height:49px;border:0;border-radius:12px;color:#fff;
-font-weight:850;letter-spacing:.015em;cursor:pointer;
-background:linear-gradient(105deg,#ff526b,#638cff);
-box-shadow:0 10px 28px rgba(93,125,255,.19)
+.tab.active {
+  color:white;
+  background:linear-gradient(110deg,rgba(255,82,107,.28),rgba(109,140,255,.22));
 }
-.primary:disabled{opacity:.6;cursor:wait}
-.google-btn,.passkey-btn{
-width:100%;min-height:48px;margin:0 0 14px;
-display:flex;align-items:center;justify-content:center;gap:11px;
-border:1px solid rgba(255,255,255,.15);border-radius:12px;
-color:#f3f6ff;background:rgba(255,255,255,.055);
-font:inherit;font-size:13px;font-weight:750;cursor:pointer
+.form-heading { font-size:25px;margin:0 0 7px; }
+.form-sub { margin:0 0 25px;color:var(--muted);font-size:13px;line-height:1.6; }
+.field { margin-bottom:16px; }
+label {
+  display:block;margin-bottom:8px;
+  color:#c7d1e8;font-size:12px;font-weight:700;
 }
-.passkey-btn{
-border-color:rgba(84,169,255,.28);color:#eaf3ff;
-background:rgba(84,169,255,.07)
+.input-wrap { position:relative; }
+input {
+  width:100%;min-height:48px;
+  border:1px solid rgba(255,255,255,.12);
+  outline:none;border-radius:12px;padding:0 14px;
+  color:white;background:rgba(4,8,19,.45);
+  font:inherit;font-size:14px;
 }
-.passkey-btn:disabled{opacity:.6;cursor:wait}
-.google-g{
-width:18px;height:18px;display:grid;place-items:center;
-border-radius:50%;background:#fff;color:#4285f4;
-font-weight:900;font-family:Arial,sans-serif;font-size:13px
+input:focus {
+  border-color:rgba(255,100,130,.8);
+  box-shadow:0 0 0 3px rgba(255,82,107,.13);
 }
-.or-line{
-display:flex;align-items:center;gap:12px;margin:3px 0 17px;
-color:#7886a5;font-size:10px;text-transform:uppercase;letter-spacing:.12em
+.password-input { padding-right:67px; }
+.show-btn {
+  position:absolute;right:8px;top:7px;height:34px;
+  border:0;border-radius:8px;color:#aebce0;
+  background:transparent;font-size:11px;cursor:pointer;
 }
-.or-line::before,.or-line::after{content:"";height:1px;flex:1;background:rgba(255,255,255,.1)}
-.message{min-height:20px;margin:13px 0 0;font-size:12px;line-height:1.55;color:var(--muted)}
-.message.error{color:var(--bad)}
-.message.success{color:var(--good)}
-.fine-print{margin-top:19px;color:#73809e;font-size:10px;line-height:1.6;text-align:center}
-.modal-backdrop{
-position:fixed;inset:0;z-index:10;padding:18px;display:grid;
-place-items:center;background:rgba(2,5,14,.72);backdrop-filter:blur(12px)
+.primary {
+  width:100%;min-height:49px;border:0;
+  border-radius:12px;color:white;font-weight:850;
+  cursor:pointer;
+  background:linear-gradient(105deg,#ff526b,#638cff);
+  box-shadow:0 10px 28px rgba(93,125,255,.19);
 }
-.modal{
-width:min(100%,560px);max-height:min(82vh,720px);overflow:auto;
-border:1px solid rgba(255,255,255,.14);border-radius:22px;
-background:linear-gradient(150deg,rgba(24,33,60,.98),rgba(11,17,34,.98));padding:25px
+.primary:disabled { opacity:.6; }
+.google-btn,.passkey-btn {
+  width:100%;min-height:48px;margin-bottom:14px;
+  display:flex;align-items:center;justify-content:center;
+  gap:11px;border:1px solid rgba(255,255,255,.15);
+  border-radius:12px;color:white;
+  background:rgba(255,255,255,.055);
+  font:inherit;font-size:13px;font-weight:750;cursor:pointer;
 }
-.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:20px}
-.modal h2{margin:0 0 6px;font-size:22px}
-.modal p{color:var(--muted);font-size:12px;line-height:1.55;margin:0}
-.close{
-border:1px solid var(--line);background:rgba(255,255,255,.05);
-color:#dce6ff;border-radius:10px;width:35px;height:35px;cursor:pointer;font-size:18px
+.passkey-btn {
+  border-color:rgba(84,169,255,.28);
+  background:rgba(84,169,255,.07);
 }
-.admin-list{display:grid;gap:9px;margin-top:17px}
-.empty{
-padding:25px 12px;text-align:center;color:#8290af;
-border:1px dashed rgba(255,255,255,.14);border-radius:13px;font-size:12px
+.google-g {
+  width:18px;height:18px;display:grid;place-items:center;
+  border-radius:50%;background:white;color:#4285f4;
+  font-weight:900;
 }
-.admin-note{
-margin-top:17px!important;padding:11px 12px;border-radius:11px;
-background:rgba(255,193,96,.07);border:1px solid rgba(255,193,96,.14);
-color:#d8bd8b!important
+.or-line {
+  display:flex;align-items:center;gap:12px;
+  margin:3px 0 17px;color:#7886a5;
+  font-size:10px;text-transform:uppercase;
 }
-.admin-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px}
-.small-btn{
-border:1px solid var(--line);border-radius:10px;padding:9px 12px;
-background:rgba(255,255,255,.05);color:#cbd6ef;font-size:11px;cursor:pointer
+.or-line:before,.or-line:after {
+  content:"";height:1px;flex:1;background:rgba(255,255,255,.1);
 }
-.logged-card{
-padding:24px;border:1px solid rgba(98,229,174,.22);
-border-radius:16px;background:rgba(98,229,174,.055);text-align:center
+.message {
+  min-height:20px;margin:13px 0 0;
+  font-size:12px;line-height:1.55;color:var(--muted);
 }
-.logged-icon{
-width:48px;height:48px;display:grid;place-items:center;margin:0 auto 13px;
-border-radius:16px;background:rgba(98,229,174,.13);color:var(--good);font-size:23px
+.message.error { color:#ff788b; }
+.message.success { color:var(--good); }
+.fine-print {
+  margin-top:19px;color:#73809e;
+  font-size:10px;text-align:center;
 }
-.logged-card h3{margin:0 0 7px;font-size:21px}
-.logged-card p{margin:0 0 18px;color:var(--muted);font-size:13px}
-.secondary{
-border:1px solid var(--line);border-radius:10px;padding:10px 16px;
-color:#dce6ff;background:rgba(255,255,255,.06);cursor:pointer
+.logged-card {
+  padding:24px;border:1px solid rgba(98,229,174,.22);
+  border-radius:16px;background:rgba(98,229,174,.055);
+  text-align:center;
 }
+.logged-icon {
+  width:48px;height:48px;display:grid;place-items:center;
+  margin:0 auto 13px;border-radius:16px;
+  background:rgba(98,229,174,.13);
+  color:var(--good);font-size:23px;
+}
+.logged-card h3 { margin:0 0 7px;font-size:21px; }
+.logged-card p { color:var(--muted);font-size:13px; }
+.game-link {
+  display:block;text-decoration:none;text-align:center;
+  padding:15px;margin-bottom:10px;
+}
+.secondary {
+  border:1px solid var(--line);border-radius:10px;
+  padding:10px 16px;color:#dce6ff;
+  background:rgba(255,255,255,.06);cursor:pointer;
+}
+.auth-promo {
+  margin:10px 0 18px;padding:17px 12px;
+  border:1px solid rgba(84,169,255,.3);
+  border-radius:13px;background:rgba(84,169,255,.08);
+  text-align:center;
+}
+.auth-promo p {
+  margin:0 0 10px;color:#eaf1ff;
+  font-size:13px;font-weight:750;line-height:1.5;
+}
+.auth-promo a {
+  color:#83b5ff;font-size:13px;
+  font-weight:800;text-decoration:none;
+}
+.auth-promo a:hover { text-decoration:underline; }
+[hidden] { display:none!important; }
 
-/* Neuer Supabase-Hinweis */
-.auth-promo{
-margin:0 0 18px;padding:15px 12px;
-border:1px solid rgba(84,169,255,.22);
-border-radius:12px;background:rgba(84,169,255,.055);
-text-align:center
+@media(max-width:760px) {
+  body { padding:17px 12px; }
+  .layout { grid-template-columns:1fr;min-height:0;border-radius:23px; }
+  .visual {
+    min-height:205px;padding:26px;
+    border-right:0;border-bottom:1px solid var(--line);
+  }
+  .visual h1 { font-size:35px;margin:12px 0 9px; }
+  .visual-bottom { display:none; }
+  .main { padding:27px 25px 30px; }
 }
-.auth-promo p{
-margin:0 0 8px;color:#eaf1ff;font-size:13px;
-font-weight:750;line-height:1.5
-}
-.auth-promo a{
-color:#83b5ff;font-size:13px;font-weight:800;text-decoration:none
-}
-.auth-promo a:hover{text-decoration:underline
-}
-
-@media(max-width:760px){
-body{padding:17px 12px}
-.layout{grid-template-columns:1fr;min-height:0;border-radius:23px}
-.visual{min-height:205px;padding:26px 26px 21px;border-right:0;border-bottom:1px solid var(--line)}
-.visual h1{font-size:35px;max-width:390px;margin:12px 0 9px}
-.intro{font-size:12px;max-width:440px}
-.visual-bottom{display:none}
-.main{padding:27px 25px 30px}
-.tabs{margin-bottom:20px}
-.secure-tag{font-size:9px}
-.topbar{margin-bottom:13px}
-}
-@media(prefers-reduced-motion:reduce){
-*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation:none!important;transition:none!important; }
 }
 </style>
 </head>
 
 <body>
 <div class="shell">
+
 <header class="topbar">
-<div class="brand">
-<div class="brand-mark">N</div>
-<span>NOVA AUTH</span>
-</div>
-<div class="secure-tag"><span class="secure-dot"></span>NOVA AUTHENTICATION</div>
+  <div class="brand">
+    <div class="brand-mark">N</div>
+    <span>NOVA AUTH</span>
+  </div>
+  <div class="secure-tag">
+    <span class="secure-dot"></span>
+    NOVA AUTHENTICATION
+  </div>
 </header>
 
 <section class="layout">
+
 <aside class="visual">
-<div>
-<div class="eyebrow">YOUR SPACE · YOUR ACCOUNT</div>
-<h1>Ein Login.<br><span>Dein Bereich.</span></h1>
-<p class="intro">Erstelle dein NOVA-Konto oder melde dich an. Dein persönlicher Bereich für den Zugang zu NOVA.</p>
-</div>
-<div class="visual-bottom">
-<strong>Willkommen bei NOVA</strong>
-Dein persönlicher Zugang zu NOVA.
-</div>
+  <div>
+    <div class="eyebrow">YOUR SPACE · YOUR ACCOUNT</div>
+    <h1>Ein Login.<br><span>Dein Bereich.</span></h1>
+    <p class="intro">
+      Erstelle dein NOVA-Konto oder melde dich an.
+      Dein persönlicher Bereich für den Zugang zu NOVA.
+    </p>
+  </div>
+  <div class="visual-bottom">
+    <strong>Willkommen bei NOVA</strong>
+    Dein persönlicher Zugang zu NOVA.
+  </div>
 </aside>
 
 <main class="main">
+
 <div id="authArea">
-<div class="tabs" role="tablist" aria-label="Anmeldung">
-<button class="tab active" id="loginTab" type="button" role="tab" aria-selected="true">Login</button>
-<button class="tab" id="registerTab" type="button" role="tab" aria-selected="false">Registrieren</button>
+
+<div class="tabs">
+  <button class="tab active" id="loginTab" type="button">Login</button>
+  <button class="tab" id="registerTab" type="button">Registrieren</button>
 </div>
 
-<section class="form-panel" id="loginPanel">
-<h2 class="form-heading">Schön, dass du da bist.</h2>
-<p class="form-sub">Melde dich mit deiner E-Mail-Adresse und deinem Passwort an.</p>
+<section id="loginPanel">
+  <h2 class="form-heading">Schön, dass du da bist.</h2>
+  <p class="form-sub">Melde dich mit deiner E-Mail-Adresse und deinem Passwort an.</p>
 
-<button class="passkey-btn" id="passkeyLoginButton" type="button">🔐 Mit Passkey anmelden</button>
-<button class="google-btn" id="googleLoginButton" type="button">
-<span class="google-g">G</span> Mit Google anmelden
-</button>
+  <button class="passkey-btn" id="passkeyLoginButton">
+    🔐 Mit Passkey anmelden
+  </button>
 
-<div class="or-line">oder mit E-Mail und Passwort</div>
+  <button class="google-btn" id="googleLoginButton">
+    <span class="google-g">G</span>
+    Mit Google anmelden
+  </button>
 
-<form id="loginForm" autocomplete="on">
-<div class="field">
-<label for="loginName">E-Mail-Adresse</label>
-<input id="loginName" name="email" type="email" placeholder="name@example.com" autocomplete="email" required>
-</div>
-<div class="field">
-<label for="loginPassword">Passwort</label>
-<div class="input-wrap">
-<input class="password-input" id="loginPassword" name="password" type="password" placeholder="Dein Passwort" autocomplete="current-password" required>
-<button class="show-btn" type="button" data-toggle="loginPassword">Anzeigen</button>
-</div>
-</div>
-<button class="primary" type="submit">Einloggen <span aria-hidden="true">↗</span></button>
-<p class="message" id="loginMessage" aria-live="polite"></p>
-</form>
+  <div class="or-line">oder mit E-Mail und Passwort</div>
+
+  <form id="loginForm">
+    <div class="field">
+      <label for="loginName">E-Mail-Adresse</label>
+      <input id="loginName" type="email" placeholder="name@example.com" autocomplete="email" required>
+    </div>
+
+    <div class="field">
+      <label for="loginPassword">Passwort</label>
+      <div class="input-wrap">
+        <input class="password-input" id="loginPassword" type="password" placeholder="Dein Passwort" autocomplete="current-password" required>
+        <button class="show-btn" type="button" data-toggle="loginPassword">Anzeigen</button>
+      </div>
+    </div>
+
+    <button class="primary" type="submit">Einloggen ↗</button>
+    <p class="message" id="loginMessage" aria-live="polite"></p>
+  </form>
 </section>
 
-<section class="form-panel" id="registerPanel" hidden>
-<h2 class="form-heading">Konto erstellen.</h2>
-<p class="form-sub">Erstelle ein NOVA-Konto mit E-Mail-Adresse, Benutzername und Passwort.</p>
+<section id="registerPanel" hidden>
+  <h2 class="form-heading">Konto erstellen.</h2>
+  <p class="form-sub">Erstelle ein NOVA-Konto mit E-Mail-Adresse, Benutzername und Passwort.</p>
 
-<button class="google-btn" id="googleRegisterButton" type="button">
-<span class="google-g">G</span> Mit Google registrieren
-</button>
-<div class="or-line">oder mit E-Mail und Passwort</div>
+  <button class="google-btn" id="googleRegisterButton">
+    <span class="google-g">G</span>
+    Mit Google registrieren
+  </button>
 
-<form id="registerForm" autocomplete="on">
-<div class="field">
-<label for="registerEmail">E-Mail-Adresse</label>
-<input id="registerEmail" name="email" type="email" placeholder="name@example.com" autocomplete="email" required>
-</div>
-<div class="field">
-<label for="registerName">Benutzername</label>
-<input id="registerName" name="username" type="text" placeholder="Zum Beispiel NovaPlayer" minlength="3" maxlength="20" autocomplete="username" required>
-</div>
-<div class="field">
-<label for="registerPassword">Passwort</label>
-<div class="input-wrap">
-<input class="password-input" id="registerPassword" name="new-password" type="password" placeholder="Mindestens 6 Zeichen" minlength="6" autocomplete="new-password" required>
-<button class="show-btn" type="button" data-toggle="registerPassword">Anzeigen</button>
-</div>
-</div>
-<div class="field">
-<label for="confirmPassword">Passwort wiederholen</label>
-<div class="input-wrap">
-<input class="password-input" id="confirmPassword" name="confirm-password" type="password" placeholder="Passwort erneut eingeben" minlength="6" autocomplete="new-password" required>
-<button class="show-btn" type="button" data-toggle="confirmPassword">Anzeigen</button>
-</div>
-</div>
-<button class="primary" type="submit">Konto erstellen <span aria-hidden="true">↗</span></button>
-<p class="message" id="registerMessage" aria-live="polite"></p>
-</form>
+  <div class="or-line">oder mit E-Mail und Passwort</div>
+
+  <form id="registerForm">
+    <div class="field">
+      <label for="registerEmail">E-Mail-Adresse</label>
+      <input id="registerEmail" type="email" placeholder="name@example.com" autocomplete="email" required>
+    </div>
+
+    <div class="field">
+      <label for="registerName">Benutzername</label>
+      <input id="registerName" type="text" placeholder="NovaPlayer" minlength="3" maxlength="20" required>
+    </div>
+
+    <div class="field">
+      <label for="registerPassword">Passwort</label>
+      <div class="input-wrap">
+        <input class="password-input" id="registerPassword" type="password" placeholder="Mindestens 6 Zeichen" minlength="6" required>
+        <button class="show-btn" type="button" data-toggle="registerPassword">Anzeigen</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="confirmPassword">Passwort wiederholen</label>
+      <div class="input-wrap">
+        <input class="password-input" id="confirmPassword" type="password" placeholder="Passwort erneut eingeben" minlength="6" required>
+        <button class="show-btn" type="button" data-toggle="confirmPassword">Anzeigen</button>
+      </div>
+    </div>
+
+    <button class="primary" type="submit">Konto erstellen ↗</button>
+    <p class="message" id="registerMessage" aria-live="polite"></p>
+  </form>
 </section>
 </div>
 
 <section id="welcomeArea" hidden>
-<div class="logged-card">
-<div class="logged-icon">✓</div>
-<h3>Du bist eingeloggt.</h3>
-<p>Willkommen zurück, <strong id="welcomeName"></strong>!</p>
+  <div class="logged-card">
+    <div class="logged-icon">✓</div>
+    <h3>Du bist eingeloggt.</h3>
+    <p>Willkommen zurück, <strong id="welcomeName"></strong>!</p>
 
-<a class="primary" href="https://www.roblox.com/home" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;padding:15px;margin-bottom:10px">
-Roblox öffnen ↗
-</a>
+    <a class="primary game-link" href="https://www.roblox.com/home" target="_blank" rel="noopener">Roblox öffnen ↗</a>
 
-<a class="primary" href="https://www.roblox.com/de/games/7711635737/Emergency-Hamburg" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;padding:15px;margin-bottom:10px">
-Roblox · Notruf Hamburg ↗
-</a>
+    <a class="primary game-link" href="https://www.roblox.com/de/games/7711635737/Emergency-Hamburg" target="_blank" rel="noopener">Roblox · Notruf Hamburg ↗</a>
 
-<a class="primary" href="https://www.roblox.com/download" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;padding:15px;margin-bottom:10px">
-Roblox Download ↗
-</a>
+    <a class="primary game-link" href="https://www.roblox.com/download" target="_blank" rel="noopener">Roblox Download ↗</a>
 
-<a class="primary" href="https://www.fortnite.com/" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;padding:15px;margin-bottom:10px">
-Fortnite ↗
-</a>
+    <a class="primary game-link" href="https://www.fortnite.com/" target="_blank" rel="noopener">Fortnite ↗</a>
 
-<a class="primary" href="https://clashroyale.com/" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;padding:15px;margin-bottom:10px">
-Clash Royale ↗
-</a>
+    <a class="primary game-link" href="https://clashroyale.com/" target="_blank" rel="noopener">Clash Royale ↗</a>
 
-<a class="primary" href="https://neil.fun/" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;padding:15px;margin-bottom:18px">
-Mini-Spiele ↗
-</a>
+    <a class="primary game-link" href="https://neil.fun/" target="_blank" rel="noopener">Mini-Spiele ↗</a>
 
-<button class="passkey-btn" id="registerPasskeyButton" type="button">🔐 Passkey für dieses Konto einrichten</button>
-<p class="message" id="passkeyMessage" aria-live="polite"></p>
+    <button class="passkey-btn" id="registerPasskeyButton">
+      🔐 Passkey für dieses Konto einrichten
+    </button>
+    <p class="message" id="passkeyMessage"></p>
 
-<!-- Neuer Link unter dem Passkey -->
-<div class="auth-promo">
-<p>Du möchtest auch deine eigene Login-Authentifizierung erstellen?</p>
-<a href="https://supabase.com" target="_blank" rel="noopener noreferrer">
-🌐 Jetzt eigene Authentifizierung erstellen ↗
-</a>
-</div>
+    <div class="auth-promo">
+      <p>Du möchtest auch deine eigene Login-Authentifizierung erstellen?</p>
+      <a href="https://supabase.com" target="_blank" rel="noopener noreferrer">
+        🌐 Jetzt eigene Authentifizierung erstellen ↗
+      </a>
+    </div>
 
-<button class="secondary" id="logoutButton" type="button">Abmelden</button>
-</div>
+    <button class="secondary" id="logoutButton">Abmelden</button>
+  </div>
 </section>
 
 <p class="fine-print">NOVA AUTH · Anmeldung über Supabase Auth</p>
 </main>
-</section>
-</div>
-
-<div class="modal-backdrop" id="adminModal" hidden>
-<section class="modal" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
-<div class="modal-head">
-<div>
-<h2 id="adminTitle">NOVA Admin-Bereich</h2>
-<p id="adminSubtitle">NOVA Admin-Bereich</p>
-</div>
-<button class="close" id="closeAdmin" type="button" aria-label="Schließen">×</button>
-</div>
-<div id="adminDashboard" hidden>
-<div class="admin-actions">
-<p><strong id="accountCount">Nutzerliste</strong><br><span style="color:#8290af">Kontoinformationen</span></p>
-<button class="small-btn" id="lockAdmin" type="button">Panel sperren</button>
-</div>
-<div class="admin-list" id="accountList"></div>
-<p class="admin-note">Die vollständige Nutzerliste ist über diese reine Browser-Seite nicht abrufbar.</p>
-</div>
 </section>
 </div>
 
@@ -406,300 +388,286 @@ Mini-Spiele ↗
 
 const SUPABASE_URL = 'https://kqqinjgqhryqdaiuraca.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_m2sZZXOv7WzrkeoXgZ3gwA_LagR6zJT';
-const ADMIN_CODE = '2901';
 
 const $ = id => document.getElementById(id);
-
-const loginTab = $('loginTab');
-const registerTab = $('registerTab');
-const loginPanel = $('loginPanel');
-const registerPanel = $('registerPanel');
-const adminModal = $('adminModal');
-
 let authClient = null;
 
-function showMessage(element,message,type=''){
-element.textContent=message;
-element.className=`message ${type}`.trim();
+function showMessage(element,message,type='') {
+  element.textContent = message;
+  element.className = `message ${type}`.trim();
 }
 
-function switchTab(tab){
-const isLogin=tab==='login';
-loginPanel.hidden=!isLogin;
-registerPanel.hidden=isLogin;
-loginTab.classList.toggle('active',isLogin);
-registerTab.classList.toggle('active',!isLogin);
-loginTab.setAttribute('aria-selected',String(isLogin));
-registerTab.setAttribute('aria-selected',String(!isLogin));
-showMessage($('loginMessage'),'');
-showMessage($('registerMessage'),'');
+function switchTab(tab) {
+  const login = tab === 'login';
+  $('loginPanel').hidden = !login;
+  $('registerPanel').hidden = login;
+  $('loginTab').classList.toggle('active',login);
+  $('registerTab').classList.toggle('active',!login);
+  showMessage($('loginMessage'),'');
+  showMessage($('registerMessage'),'');
 }
 
-loginTab.addEventListener('click',()=>switchTab('login'));
-registerTab.addEventListener('click',()=>switchTab('register'));
+$('loginTab').addEventListener('click',()=>switchTab('login'));
+$('registerTab').addEventListener('click',()=>switchTab('register'));
 
 document.querySelectorAll('[data-toggle]').forEach(button=>{
-button.addEventListener('click',()=>{
-const input=$(button.dataset.toggle);
-const visible=input.type==='text';
-input.type=visible?'password':'text';
-button.textContent=visible?'Anzeigen':'Verbergen';
+  button.addEventListener('click',()=>{
+    const input = $(button.dataset.toggle);
+    const visible = input.type === 'text';
+    input.type = visible ? 'password' : 'text';
+    button.textContent = visible ? 'Anzeigen' : 'Verbergen';
+  });
 });
-});
 
-function setLoggedIn(user){
-const username=user?.user_metadata?.username||user?.email||'NOVA-Nutzer';
-$('authArea').hidden=true;
-$('welcomeArea').hidden=false;
-$('welcomeName').textContent=username;
+function setLoggedIn(user) {
+  const username = user?.user_metadata?.username || user?.email || 'NOVA-Nutzer';
+  $('authArea').hidden = true;
+  $('welcomeArea').hidden = false;
+  $('welcomeName').textContent = username;
 }
 
-function setLoggedOut(){
-$('welcomeArea').hidden=true;
-$('authArea').hidden=false;
-$('loginPassword').value='';
-$('registerPassword').value='';
-$('confirmPassword').value='';
-switchTab('login');
+function setLoggedOut() {
+  $('welcomeArea').hidden = true;
+  $('authArea').hidden = false;
+  $('loginPassword').value = '';
+  $('registerPassword').value = '';
+  $('confirmPassword').value = '';
+  switchTab('login');
 }
 
-function friendlyAuthError(error){
-const message=String(error?.message||'Unbekannter Fehler');
-if(/Invalid login credentials/i.test(message))return 'E-Mail-Adresse oder Passwort ist falsch.';
-if(/Email not confirmed/i.test(message))return 'Bitte bestätige zuerst deine E-Mail-Adresse über den Link in der E-Mail.';
-if(/User already registered/i.test(message))return 'Für diese E-Mail-Adresse gibt es bereits ein Konto. Melde dich stattdessen an.';
-if(/Password should be at least/i.test(message))return 'Das Passwort ist zu kurz.';
-return message;
+function friendlyAuthError(error) {
+  const message = String(error?.message || 'Unbekannter Fehler');
+
+  if (/Invalid login credentials/i.test(message))
+    return 'E-Mail-Adresse oder Passwort ist falsch.';
+
+  if (/Email not confirmed/i.test(message))
+    return 'Bitte bestätige zuerst deine E-Mail-Adresse über den Link in der E-Mail.';
+
+  if (/User already registered/i.test(message))
+    return 'Für diese E-Mail-Adresse gibt es bereits ein Konto.';
+
+  if (/Password should be at least/i.test(message))
+    return 'Das Passwort ist zu kurz.';
+
+  return message;
 }
 
-async function signInWithGoogle(){
-if(!authClient){
-alert('Supabase konnte nicht geladen werden. Prüfe deine Internetverbindung.');
-return;
-}
-const {error}=await authClient.auth.signInWithOAuth({
-provider:'google',
-options:{redirectTo:window.location.href}
-});
-if(error)alert('Google-Anmeldung fehlgeschlagen: '+friendlyAuthError(error));
+async function signInWithGoogle() {
+  if (!authClient) {
+    alert('Supabase konnte nicht geladen werden.');
+    return;
+  }
+
+  const {error} = await authClient.auth.signInWithOAuth({
+    provider:'google',
+    options:{redirectTo:window.location.href}
+  });
+
+  if (error) alert(friendlyAuthError(error));
 }
 
 $('googleLoginButton').addEventListener('click',signInWithGoogle);
 $('googleRegisterButton').addEventListener('click',signInWithGoogle);
 
 $('passkeyLoginButton').addEventListener('click',async()=>{
-const button=$('passkeyLoginButton');
-button.disabled=true;
-button.textContent='Passkey wird geprüft …';
-showMessage($('loginMessage'),'Bestätige die Anmeldung über Face ID oder deinen Passkey.');
-try{
-if(!authClient)throw new Error('Supabase ist noch nicht verfügbar.');
-const {data,error}=await authClient.auth.signInWithPasskey();
-if(error)throw error;
-if(data?.user)setLoggedIn(data.user);
-}catch(error){
-showMessage($('loginMessage'),friendlyAuthError(error),'error');
-}finally{
-button.disabled=false;
-button.textContent='🔐 Mit Passkey anmelden';
-}
+  const button = $('passkeyLoginButton');
+  button.disabled = true;
+  button.textContent = 'Passkey wird geprüft …';
+
+  try {
+    if (!authClient) throw new Error('Supabase ist noch nicht verfügbar.');
+
+    const {data,error} = await authClient.auth.signInWithPasskey();
+    if (error) throw error;
+    if (data?.user) setLoggedIn(data.user);
+
+  } catch(error) {
+    showMessage($('loginMessage'),friendlyAuthError(error),'error');
+  } finally {
+    button.disabled = false;
+    button.textContent = '🔐 Mit Passkey anmelden';
+  }
 });
 
 $('registerPasskeyButton').addEventListener('click',async()=>{
-const button=$('registerPasskeyButton');
-button.disabled=true;
-button.textContent='Passkey wird eingerichtet …';
-showMessage($('passkeyMessage'),'Bestätige die Einrichtung über Face ID oder deinen Passkey.');
-try{
-if(!authClient)throw new Error('Supabase ist noch nicht verfügbar.');
-const {error}=await authClient.auth.registerPasskey();
-if(error)throw error;
-showMessage($('passkeyMessage'),'Passkey erfolgreich eingerichtet! Du kannst dich beim nächsten Mal damit anmelden.','success');
-}catch(error){
-showMessage($('passkeyMessage'),friendlyAuthError(error),'error');
-}finally{
-button.disabled=false;
-button.textContent='🔐 Passkey für dieses Konto einrichten';
-}
+  const button = $('registerPasskeyButton');
+  button.disabled = true;
+  button.textContent = 'Passkey wird eingerichtet …';
+
+  try {
+    if (!authClient) throw new Error('Supabase ist noch nicht verfügbar.');
+
+    const {error} = await authClient.auth.registerPasskey();
+    if (error) throw error;
+
+    showMessage($('passkeyMessage'),
+      'Passkey erfolgreich eingerichtet! Du kannst dich beim nächsten Mal damit anmelden.',
+      'success'
+    );
+
+  } catch(error) {
+    showMessage($('passkeyMessage'),friendlyAuthError(error),'error');
+  } finally {
+    button.disabled = false;
+    button.textContent = '🔐 Passkey für dieses Konto einrichten';
+  }
 });
 
 $('registerForm').addEventListener('submit',async event=>{
-event.preventDefault();
+  event.preventDefault();
 
-const email=$('registerEmail').value.trim();
-const username=$('registerName').value.trim();
-const password=$('registerPassword').value;
-const confirm=$('confirmPassword').value;
-const message=$('registerMessage');
+  const email = $('registerEmail').value.trim();
+  const username = $('registerName').value.trim();
+  const password = $('registerPassword').value;
+  const confirm = $('confirmPassword').value;
+  const message = $('registerMessage');
 
-showMessage(message,'');
+  showMessage(message,'');
 
-if(!/^[\p{L}\p{N}_-]{3,20}$/u.test(username)){
-showMessage(message,'Der Benutzername braucht 3–20 Zeichen. Erlaubt sind Buchstaben, Zahlen, _ und -.','error');
-return;
-}
-if(password.length<6){
-showMessage(message,'Das Passwort muss mindestens 6 Zeichen haben.','error');
-return;
-}
-if(password!==confirm){
-showMessage(message,'Die Passwörter stimmen nicht überein.','error');
-return;
-}
-if(!authClient){
-showMessage(message,'Supabase ist noch nicht verfügbar.','error');
-return;
-}
+  if (!/^[\p{L}\p{N}_-]{3,20}$/u.test(username)) {
+    showMessage(message,'Der Benutzername braucht 3–20 Zeichen. Erlaubt sind Buchstaben, Zahlen, _ und -.','error');
+    return;
+  }
 
-const submit=$('registerForm').querySelector('button[type="submit"]');
-submit.disabled=true;
-submit.textContent='Konto wird erstellt …';
+  if (password.length < 6) {
+    showMessage(message,'Das Passwort muss mindestens 6 Zeichen haben.','error');
+    return;
+  }
 
-try{
-const {data,error}=await authClient.auth.signUp({
-email,
-password,
-options:{
-data:{username},
-emailRedirectTo:window.location.href
-}
-});
-if(error)throw error;
+  if (password !== confirm) {
+    showMessage(message,'Die Passwörter stimmen nicht überein.','error');
+    return;
+  }
 
-$('registerForm').reset();
+  if (!authClient) {
+    showMessage(message,'Supabase ist noch nicht verfügbar.','error');
+    return;
+  }
 
-if(data.session){
-setLoggedIn(data.user);
-}else{
-switchTab('login');
-$('loginName').value=email;
-showMessage($('loginMessage'),'Konto erstellt! Öffne die Bestätigungs-E-Mail von Supabase und bestätige deine Adresse. Danach kannst du dich anmelden.','success');
-}
-}catch(error){
-showMessage(message,friendlyAuthError(error),'error');
-}finally{
-submit.disabled=false;
-submit.innerHTML='Konto erstellen <span aria-hidden="true">↗</span>';
-}
+  const submit = $('registerForm').querySelector('button[type="submit"]');
+  submit.disabled = true;
+  submit.textContent = 'Konto wird erstellt …';
+
+  try {
+    const {data,error} = await authClient.auth.signUp({
+      email,
+      password,
+      options:{
+        data:{username},
+        emailRedirectTo:window.location.href
+      }
+    });
+
+    if (error) throw error;
+
+    $('registerForm').reset();
+
+    if (data.session) {
+      setLoggedIn(data.user);
+    } else {
+      switchTab('login');
+      $('loginName').value = email;
+      showMessage($('loginMessage'),
+        'Konto erstellt! Öffne die Bestätigungs-E-Mail von Supabase und bestätige deine Adresse.',
+        'success'
+      );
+    }
+
+  } catch(error) {
+    showMessage(message,friendlyAuthError(error),'error');
+  } finally {
+    submit.disabled = false;
+    submit.textContent = 'Konto erstellen ↗';
+  }
 });
 
 $('loginForm').addEventListener('submit',async event=>{
-event.preventDefault();
+  event.preventDefault();
 
-const email=$('loginName').value.trim();
-const password=$('loginPassword').value;
-const message=$('loginMessage');
+  const email = $('loginName').value.trim();
+  const password = $('loginPassword').value;
+  const message = $('loginMessage');
 
-showMessage(message,'');
+  showMessage(message,'');
 
-if(password===ADMIN_CODE){
-$('loginPassword').value='';
-openAdminDashboard();
-return;
-}
-if(!email){
-showMessage(message,'Bitte gib deine E-Mail-Adresse ein.','error');
-return;
-}
-if(!authClient){
-showMessage(message,'Supabase ist noch nicht verfügbar.','error');
-return;
-}
+  if (!authClient) {
+    showMessage(message,'Supabase ist noch nicht verfügbar.','error');
+    return;
+  }
 
-const submit=$('loginForm').querySelector('button[type="submit"]');
-submit.disabled=true;
-submit.textContent='Anmeldung wird geprüft …';
+  const submit = $('loginForm').querySelector('button[type="submit"]');
+  submit.disabled = true;
+  submit.textContent = 'Anmeldung wird geprüft …';
 
-try{
-const {data,error}=await authClient.auth.signInWithPassword({email,password});
-if(error)throw error;
-$('loginForm').reset();
-setLoggedIn(data.user);
-}catch(error){
-showMessage(message,friendlyAuthError(error),'error');
-}finally{
-submit.disabled=false;
-submit.innerHTML='Einloggen <span aria-hidden="true">↗</span>';
-}
+  try {
+    const {data,error} = await authClient.auth.signInWithPassword({
+      email,password
+    });
+
+    if (error) throw error;
+
+    $('loginForm').reset();
+    setLoggedIn(data.user);
+
+  } catch(error) {
+    showMessage(message,friendlyAuthError(error),'error');
+  } finally {
+    submit.disabled = false;
+    submit.textContent = 'Einloggen ↗';
+  }
 });
 
 $('logoutButton').addEventListener('click',async()=>{
-if(authClient){
-const {error}=await authClient.auth.signOut();
-if(error){
-alert('Abmelden fehlgeschlagen: '+friendlyAuthError(error));
-return;
-}
-}
-setLoggedOut();
+  if (!authClient) return;
+
+  const {error} = await authClient.auth.signOut();
+
+  if (error) {
+    alert('Abmelden fehlgeschlagen: '+friendlyAuthError(error));
+    return;
+  }
+
+  setLoggedOut();
 });
 
-function openAdminDashboard(){
-adminModal.hidden=false;
-$('adminDashboard').hidden=false;
-$('adminSubtitle').textContent='NOVA Admin-Bereich';
-renderAccounts();
-}
+try {
+  if (!window.supabase?.createClient) {
+    throw new Error('Supabase-Bibliothek wurde nicht geladen.');
+  }
 
-function renderAccounts(){
-$('accountCount').textContent='Nutzerliste';
-const list=$('accountList');
-list.replaceChildren();
-const empty=document.createElement('div');
-empty.className='empty';
-empty.textContent='Die vollständige Nutzerliste ist in dieser Browser-Version nicht verfügbar.';
-list.appendChild(empty);
-}
+  authClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY,
+    {auth:{experimental:{passkey:true}}}
+  );
 
-function closeAdmin(){
-adminModal.hidden=true;
-}
+  authClient.auth.onAuthStateChange((_event,session)=>{
+    if (session?.user) setLoggedIn(session.user);
+    else setLoggedOut();
+  });
 
-$('closeAdmin').addEventListener('click',closeAdmin);
+  authClient.auth.getSession().then(({data,error})=>{
+    if (error) throw error;
+    if (data.session?.user) setLoggedIn(data.session.user);
+  }).catch(error=>{
+    console.error('Supabase-Sitzung:',error);
+    showMessage($('loginMessage'),
+      'Die Anmeldung konnte nicht initialisiert werden.',
+      'error'
+    );
+  });
 
-$('lockAdmin').addEventListener('click',()=>{
-closeAdmin();
-$('authArea').hidden=false;
-$('welcomeArea').hidden=true;
-switchTab('login');
-});
-
-adminModal.addEventListener('click',event=>{
-if(event.target===adminModal)closeAdmin();
-});
-
-document.addEventListener('keydown',event=>{
-if(event.key==='Escape'&&!adminModal.hidden)closeAdmin();
-});
-
-try{
-if(!window.supabase?.createClient){
-throw new Error('Supabase-Bibliothek wurde nicht geladen.');
-}
-
-authClient=window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_PUBLISHABLE_KEY,
-{auth:{experimental:{passkey:true}}}
-);
-
-authClient.auth.onAuthStateChange((_event,session)=>{
-if(session?.user)setLoggedIn(session.user);
-else setLoggedOut();
-});
-
-authClient.auth.getSession().then(({data,error})=>{
-if(error)throw error;
-if(data.session?.user)setLoggedIn(data.session.user);
-}).catch(error=>{
-console.error('Supabase-Sitzung konnte nicht geladen werden:',error);
-showMessage($('loginMessage'),'Die Anmeldung konnte nicht initialisiert werden. Öffne die Seite erneut.','error');
-});
-
-}catch(error){
-console.error('Supabase-Initialisierung fehlgeschlagen:',error);
-showMessage($('loginMessage'),'Supabase konnte nicht geladen werden. Prüfe Internetverbindung und Seiten-Hosting.','error');
-showMessage($('registerMessage'),'Supabase konnte nicht geladen werden. Prüfe Internetverbindung und Seiten-Hosting.','error');
+} catch(error) {
+  console.error('Supabase-Initialisierung:',error);
+  showMessage($('loginMessage'),
+    'Supabase konnte nicht geladen werden. Prüfe Internetverbindung und Hosting.',
+    'error'
+  );
+  showMessage($('registerMessage'),
+    'Supabase konnte nicht geladen werden. Prüfe Internetverbindung und Hosting.',
+    'error'
+  );
 }
 
 })();
